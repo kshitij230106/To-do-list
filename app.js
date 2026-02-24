@@ -135,7 +135,7 @@
 
   function createTaskElement(task) {
     const li = document.createElement('li');
-    li.className = 'task-item priority-' + (task.priority || 'medium') + (task.completed ? ' completed' : '');
+    li.className = 'task-item' + (task.completed ? ' completed' : '');
     li.setAttribute('data-id', String(task.id));
 
     const checkbox = document.createElement('input');
@@ -158,43 +158,7 @@
     editInput.setAttribute('aria-label', 'Edit task');
     editInput.style.display = 'none';
 
-    const taskMeta = document.createElement('div');
-    taskMeta.className = 'task-meta';
-
-    const dueSpan = document.createElement('span');
-    dueSpan.className = 'task-due';
-    if (task.dueDate) {
-      dueSpan.textContent = formatDueDisplay(task.dueDate);
-      const t = new Date(task.dueDate + 'T23:59:59');
-      if (!task.completed && t < new Date()) dueSpan.classList.add('overdue');
-    }
-
-    const priorityBadge = document.createElement('span');
-    priorityBadge.className = 'task-priority-badge priority-' + (task.priority || 'medium');
-    priorityBadge.textContent = (task.priority || 'medium');
-
-    taskMeta.append(dueSpan, priorityBadge);
-    if (!task.dueDate && (task.priority || 'medium') === 'medium') taskMeta.classList.add('meta-empty');
-
-    const editMeta = document.createElement('div');
-    editMeta.className = 'task-edit-meta';
-    editMeta.style.display = 'none';
-    const editDue = document.createElement('input');
-    editDue.type = 'date';
-    editDue.className = 'task-edit-due';
-    editDue.value = task.dueDate || '';
-    const editPriority = document.createElement('select');
-    editPriority.className = 'task-edit-priority';
-    ['high', 'medium', 'low'].forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p;
-      opt.textContent = p.charAt(0).toUpperCase() + p.slice(1);
-      if (p === (task.priority || 'medium')) opt.selected = true;
-      editPriority.appendChild(opt);
-    });
-    editMeta.append(editDue, editPriority);
-
-    textWrap.append(textSpan, editInput, taskMeta, editMeta);
+    textWrap.append(textSpan, editInput);
 
     const actions = document.createElement('div');
     actions.className = 'task-actions';
@@ -214,8 +178,6 @@
     actions.append(editBtn, deleteBtn);
     li.append(checkbox, textWrap, actions);
 
-    // --- Behaviour ---
-
     checkbox.addEventListener('change', function () {
       const t = tasks.find(x => x.id === task.id);
       if (t) {
@@ -234,31 +196,17 @@
       if (trimmed !== t.text) {
         t.text = trimmed;
         textSpan.textContent = trimmed;
+        saveTasks();
       }
-      t.dueDate = editDue.value || null;
-      t.priority = editPriority.value;
-      dueSpan.textContent = t.dueDate ? formatDueDisplay(t.dueDate) : '';
-      dueSpan.classList.toggle('overdue', !!(t.dueDate && !t.completed && new Date(t.dueDate + 'T23:59:59') < new Date()));
-      priorityBadge.textContent = t.priority;
-      priorityBadge.className = 'task-priority-badge priority-' + t.priority;
-      taskMeta.classList.toggle('meta-empty', !t.dueDate && t.priority === 'medium');
-      li.className = 'task-item priority-' + t.priority + (t.completed ? ' completed' : '');
-      saveTasks();
       editInput.style.display = 'none';
       textSpan.style.display = '';
-      taskMeta.style.display = '';
-      editMeta.style.display = 'none';
       editInput.value = t.text;
     }
 
     editBtn.addEventListener('click', function () {
       textSpan.style.display = 'none';
       editInput.style.display = 'block';
-      taskMeta.style.display = 'none';
-      editMeta.style.display = 'flex';
       editInput.value = task.text;
-      editDue.value = task.dueDate || '';
-      editPriority.value = task.priority || 'medium';
       editInput.focus();
       editInput.select();
     });
@@ -271,8 +219,6 @@
       }
       if (e.key === 'Escape') {
         editInput.value = task.text;
-        editDue.value = task.dueDate || '';
-        editPriority.value = task.priority || 'medium';
         exitEdit();
       }
     });
@@ -305,7 +251,7 @@
 
   // --- Add task ---
 
-  function addTask(text, dueDate, priority) {
+  function addTask(text) {
     const trimmed = (text || '').trim();
     if (!trimmed) return;
 
@@ -313,9 +259,7 @@
       id: nextId(),
       text: trimmed,
       completed: false,
-      createdAt: Date.now(),
-      dueDate: dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate) ? dueDate : null,
-      priority: ['low', 'medium', 'high'].includes(priority) ? priority : 'medium'
+      createdAt: Date.now()
     };
     tasks.push(task);
     saveTasks();
@@ -325,21 +269,10 @@
 
   addForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    addTask(taskInput.value, dueDateNew ? dueDateNew.value || null : null, priorityNew ? priorityNew.value : 'medium');
+    addTask(taskInput.value);
     taskInput.value = '';
-    if (dueDateNew) dueDateNew.value = '';
-    if (priorityNew) priorityNew.value = 'medium';
     taskInput.focus();
   });
-
-  if (optionsToggle && addFormOptions) {
-    optionsToggle.addEventListener('click', function () {
-      const open = addFormOptions.hasAttribute('hidden');
-      addFormOptions.toggleAttribute('hidden', !open);
-      addFormOptions.classList.toggle('open', open);
-      optionsToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
 
   // --- Search ---
 
@@ -354,7 +287,7 @@
 
   if (sortSelect) {
     sortSelect.addEventListener('change', function () {
-      currentSort = this.value;
+      currentSort = (this.value === 'name' ? 'name' : 'date');
       saveSort();
       renderList();
     });
