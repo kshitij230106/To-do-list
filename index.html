@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="title">To-Do</h1>
+      <button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Dark mode">☀️</button>
+    </header>
+
+    <form class="add-form" id="addForm" novalidate>
+      <div class="add-form-main">
+        <label for="taskInput" class="visually-hidden">New task</label>
+        <input type="text" id="taskInput" class="task-input" placeholder="Add a task..." autocomplete="off" maxlength="200">
+        <button type="submit" class="btn btn-add">Add</button>
+      </div>
+    </form>
+
+    <div class="bar">
+      <input type="search" id="searchInput" class="search-input" placeholder="Search" autocomplete="off" aria-label="Search">
+      <div class="filters" role="tablist" aria-label="Filter">
+        <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button type="button" class="filter-btn" data-filter="pending" role="tab">Pending</button>
+        <button type="button" class="filter-btn" data-filter="completed" role="tab">Completed</button>
+      </div>
+      <select id="sortSelect" class="sort-select" aria-label="Sort by">
+        <option value="date">Newest</option>
+        <option value="name">A–Z</option>
+      </select>
+      <button type="button" class="btn btn-clear" id="clearCompletedBtn" title="Remove all completed tasks">
+        <span class="btn-clear-icon" aria-hidden="true">✓</span>
+        Clear completed
+      </button>
+    </div>
+
+    <ul class="task-list" id="taskList" aria-label="Tasks"></ul>
+
+    <p class="empty-state" id="emptyState" aria-live="polite" hidden>No tasks. Add one above or change filter.</p>
+
+    <footer class="stats" aria-live="polite">
+      <span id="statTotal">0</span> tasks · <span id="statPending">0</span> pending · <span id="statCompleted">0</span> done
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
